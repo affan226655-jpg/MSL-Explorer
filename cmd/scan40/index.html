@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MSL Scan · Network explorer</title><link rel="stylesheet" href="scan.css"></head>
+<body>
+<header><div><a href="#home" class="brand"><i>M</i>MSL <strong>Scan</strong></a><nav><a href="#blocks">Blocks</a><a href="#transactions">Transactions</a><a href="#validators">Validators</a><a href="#tokens/MSL">MSL</a></nav><b id="health">Checking</b></div></header>
+<main>
+<section class="intro"><small id="chain">MYTHICAL SYSTEM LABS</small><h1>Explore the MSL network</h1>
+<form id="find"><input type="search" id="term" required maxlength="96" aria-label="Search by block, hash, payment ID or address" placeholder="Block, hash, payment ID or address"><button>Search</button></form>
+<p id="stamp" role="status"></p></section>
+<div id="results" aria-live="polite"></div>
+<footer>MSL Scan · Read only <span>Never enter wallet secrets here</span></footer>
+</main><script src="scan.js"></script></body></html>

@@ -1,0 +1,25 @@
+[Unit]
+Description=MSL Scan read replica %i
+After=network.target
+
+[Service]
+User=msl-scan
+EnvironmentFile=/etc/msl-scan/network
+ExecStart=/usr/local/bin/msl-scan /var/lib/msl-scan/view ${NETWORK} 127.0.0.1:%i
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+SystemCallFilter=~connect
+SystemCallErrorNumber=EPERM
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
