@@ -46,3 +46,12 @@ Amounts use integer strings in units of 0.00000001 MSL. Check status and
 indexed_height on every response. Only matching signed history receipts
 support the confirmed execution label. Browser tests use playwright-core
 and CHROME with cmd/scan40/mobile.test.cjs and an archive URL argument.
+
+### MSLVM sandbox records
+
+The reader accepts optional MSLVM fields from the private indexer. Search for
+a transaction by its native hash or signed EVM hash (including 0x). Gas, events,
+fees in wei and execution status appear only when the indexer has a matching
+checkpoint receipt. Search for a 0x contract address to compare expected runtime
+bytecode locally with the indexed runtime. This does not verify source code.
+The reader has no signing, RPC forwarding or execution interface.

@@ -151,10 +151,15 @@ func query(v *view, r *http.Request) (M, int) {
 	}
 	if kind == "search" && !has {
 		id = q.Get("q")
+		if len(id) == 66 && strings.EqualFold(id[:2], "0x") {
+			id = id[2:]
+		}
 		if id == "" {
 			return nil, 400
 		}
 		switch {
+		case v.Runtimes[strings.ToLower(id)] != "":
+			kind = "contracts"
 		case v.BlocksByID[strings.ToLower(id)].Height > 0:
 			kind = "blocks"
 		case v.ByHash[strings.ToLower(id)].Height > 0:
@@ -169,6 +174,12 @@ func query(v *view, r *http.Request) (M, int) {
 	}
 	m["kind"] = kind
 	switch kind {
+	case "contracts":
+		code := v.Runtimes[strings.ToLower(id)]
+		if code == "" {
+			return nil, 404
+		}
+		m["data"] = M{"Contract": id, "Runtime": code}
 	case "status", "metrics":
 		if id != "" {
 			return nil, 404

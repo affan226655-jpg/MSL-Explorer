@@ -26,6 +26,7 @@ func TestReadOnly40(t *testing.T) {
 	x.Blocks[1].Count = 1
 	a := "p5" + strings.Repeat("x", 43)
 	tx := sc.Tx{Height: 2, Hash: strings.Repeat("b", 64), Payment: strings.Repeat("c", 64), From: a, Amount: "9007199254740993", Result: "confirmed"}
+	x.Runtimes = map[string]string{"0x" + strings.Repeat("e", 40): "0x6000"}
 	x.Accounts = []sc.Address{{Address: a, Balance: tx.Amount}}
 	x.Transactions = []sc.Tx{tx}
 	data, _ := json.Marshal(x)
@@ -49,6 +50,8 @@ func TestReadOnly40(t *testing.T) {
 	check("GET", "blocks?limit=2", 200, `"next_cursor":"2"`)
 	check("GET", "blocks?cursor=2", 200, `"Height":1`)
 	check("GET", "blocks/2", 200, tx.Amount)
+	check("GET", "search?q=0x"+strings.Repeat("e", 40), 200, "0x6000")
+	check("GET", "search?q=0x"+tx.Hash, 200, tx.Payment)
 	check("GET", "search?q="+a, 200, tx.Amount)
 	check("GET", "search?q="+strings.ToUpper(tx.Payment), 200, tx.Hash)
 	check("GET", "transactions/"+tx.Hash, 200, tx.Payment)

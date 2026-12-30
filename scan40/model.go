@@ -18,6 +18,11 @@ type Block struct {
 	Bytes, Count                                        int
 }
 type Tx struct {
+	VMHash                                              string `json:",omitempty"`
+	GasUsed                                             uint64 `json:",omitempty"`
+	Events                                              string `json:",omitempty"`
+	Contract                                            string `json:",omitempty"`
+	VMFeeWei                                            string `json:",omitempty"`
 	Hash, Payment, From, To, Amount, Fee, Nonce, Result string
 	Height                                              int64
 }
@@ -30,6 +35,7 @@ type Validator struct {
 	Proposed int
 }
 type Snapshot struct {
+	Runtimes           map[string]string `json:",omitempty"`
 	Network, Pin, Root string
 	Supply             string
 	Archive            bool
@@ -89,6 +95,12 @@ func Build(s *Snapshot) (*Index, error) {
 			return nil, Invalid
 		}
 		i.ByHash[t.Hash] = t
+		if t.VMHash != "" {
+			if !hexID(t.VMHash) || i.ByHash[t.VMHash].Height != 0 {
+				return nil, Invalid
+			}
+			i.ByHash[t.VMHash] = t
+		}
 		if t.Payment != "" && t.Result == "confirmed" {
 			if !hexID(t.Payment) || i.ByHash[t.Payment].Height != 0 {
 				return nil, Invalid

@@ -23,7 +23,7 @@ const panel=(title,html,all='')=>'<article><h2>'+esc(title)+(all?link(all,'View 
 function rows(kind,list){
  return list.map(x=>{
  if(kind==='blocks')return row(link('blocks/'+x.Height,'#'+x.Height)+hint(date(x.Time)),x.Count+' tx'+hint(x.Bytes+' bytes'))
- if(kind==='transactions')return row(link('transactions/'+x.Hash,short(x.Hash))+hint('Block '+x.Height+' · '+x.Result),esc(money(x.Amount))+hint(x.From?short(x.From):'Protocol action'))
+ if(kind==='transactions')return row(link('transactions/'+x.Hash,short(x.Hash))+hint('Block '+x.Height+' · '+x.Result),x.VMHash?esc((x.GasUsed||"—")+" gas"):esc(money(x.Amount))+hint(x.From?short(x.From):'Protocol action'))
  if(kind==='validators')return row(link('validators/'+x.ID,short(x.ID)),x.Proposed+' proposed')
  return row(link('addresses/'+x.Address,short(x.Address)),esc(money(x.Balance)))
  }).join('')||hint('No indexed records in this view.')
@@ -49,7 +49,8 @@ function detail(v){
  }
  if(v.block_hash)fields+='<dt>Block hash</dt><dd>'+esc(v.block_hash)+'</dd>'
  if(k==='blocks')fields+='<dt>Post-state root</dt><dd>'+esc(v.post_state_root||'N/A')+'</dd>'
- let html=panel(({blocks:'Finalized block',transactions:'Transaction',addresses:'Account',validators:'Validator'})[k]||names[k],'<dl>'+fields+'</dl><button id="print">Print / Save PDF</button>')
+ let html=panel(({contracts:'Deployed contract',blocks:'Finalized block',transactions:'Transaction',addresses:'Account',validators:'Validator'})[k]||names[k],'<dl>'+fields+'</dl><button id="print">Print / Save PDF</button>')
+ if(k==='contracts')html+=panel('Verify runtime','<label>Expected runtime bytecode <textarea id="expected" rows="4" placeholder="0x…"></textarea></label> <button id="compare">Compare</button> <output id="match"></output>')
  if(v.transactions)html+=panel('Included transactions',rows('transactions',v.transactions))
  if(v.accounts)html+=panel('Indexed accounts',rows('addresses',v.accounts))
  return html
@@ -65,20 +66,22 @@ async function render(){
  el('health').className=s.status==='synced'?'ok':''
  el('chain').textContent='MSL · '+s.network.slice(0,10)+'… · '+(s.archive?'SIGNED ARCHIVE':'OBSERVER INDEX')
  el('stamp').textContent=({archive:'Historical data only',synced:'Observer checkpoint',stale:'Sync delayed · Last known data',disputed:'Conflict · Updates stopped'})[s.status]+' · Block '+s.indexed_height+' · '+date(s.as_of)
- let html
+ let runtime,html
  if(!route||route==='home'){
  const [b,t]=await Promise.all([api('blocks'),api('transactions')])
  html=metrics(s)+'<div class="grid">'+panel('Latest blocks',rows('blocks',b.data.slice(0,5)),'blocks')+panel('Latest transactions',rows('transactions',t.data.slice(0,5)),'transactions')+'</div>'+panel('Checkpoint','<dl><dt>Network ID</dt><dd>'+esc(s.network)+'</dd><dt>State root</dt><dd>'+esc(s.state_root)+'</dd></dl>')
  }else{
- if(!/^(blocks|transactions|addresses|validators|tokens|search)(\/[\w-]{1,96})?$/.test(route)||cursor&&!/^\d+$/.test(cursor))throw Error('Invalid search')
+ if(!/^(blocks|transactions|addresses|validators|tokens|contracts|search)(\/[\w-]{1,96})?$/.test(route)||cursor&&!/^\d+$/.test(cursor))throw Error('Invalid search')
  let path=route.replace('search/','search?q=')
  if(cursor)path+=(path.includes('?')?'&':'?')+'cursor='+cursor
  const x=await api(path)
+ runtime=x?.data?.Runtime
  html=x?detail(x):panel('No match',hint('Check the network and the signed height. Searches only use this index.'))
  if(x?.next_cursor)html+='<a class="more" href="#'+esc(route)+'~'+x.next_cursor+'">Next page →</a>'
  }
  if(turn!==round)return
  el('results').innerHTML=html
+ if(el('compare'))el('compare').onclick=()=>{const code=el('expected').value.trim().toLowerCase();el('match').textContent=/^0x([a-f0-9]{2})+$/.test(code)&&code===runtime?'Runtime matches the indexed checkpoint':'No match. Check runtime bytecode.'}
  if(el('print'))el('print').onclick=()=>window.print()
  }catch(e){if(turn===round){el('health').textContent='Unavailable';el('results').textContent=e.message}}
 }
