@@ -55,3 +55,7 @@ fees in wei and execution status appear only when the indexer has a matching
 checkpoint receipt. Search for a 0x contract address to compare expected runtime
 bytecode locally with the indexed runtime. This does not verify source code.
 The reader has no signing, RPC forwarding or execution interface.
+
+## Token registry
+
+Open `#registry` or query `/v1/registry` and `/v1/registry/0x…` against snapshots produced by the matching MSL node. The registry reports recognized template deployments and issuer permissions. It does not attest to liquidity, reserves, market value or issuer identity. Gas is always denominated in native MSL. An issuer transfer charge is separate.

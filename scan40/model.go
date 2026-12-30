@@ -34,7 +34,14 @@ type Validator struct {
 	ID       string
 	Proposed int
 }
+type Asset struct {
+	Contract, Standard, Name, Symbol, Owner, Reviewer, Logo, Initial, Cap, Warnings string
+	Height                                                                          uint64
+	Decimals, Flags                                                                 uint8
+	FeeBps                                                                          uint16
+}
 type Snapshot struct {
+	Registry           []Asset           `json:",omitempty"`
 	Runtimes           map[string]string `json:",omitempty"`
 	Network, Pin, Root string
 	Supply             string

@@ -22,6 +22,7 @@ const row=(a,b)=>'<div class="row"><div>'+a+'</div><div>'+b+'</div></div>'
 const panel=(title,html,all='')=>'<article><h2>'+esc(title)+(all?link(all,'View all →'):'')+'</h2>'+html+'</article>'
 function rows(kind,list){
  return list.map(x=>{
+ if(kind==='registry')return row(link('registry/'+x.Contract,x.Name+' · '+x.Symbol)+hint(short(x.Contract)),esc(x.Standard))
  if(kind==='blocks')return row(link('blocks/'+x.Height,'#'+x.Height)+hint(date(x.Time)),x.Count+' tx'+hint(x.Bytes+' bytes'))
  if(kind==='transactions')return row(link('transactions/'+x.Hash,short(x.Hash))+hint('Block '+x.Height+' · '+x.Result),x.VMHash?esc((x.GasUsed||"—")+" gas"):esc(money(x.Amount))+hint(x.From?short(x.From):'Protocol action'))
  if(kind==='validators')return row(link('validators/'+x.ID,short(x.ID)),x.Proposed+' proposed')
@@ -35,7 +36,7 @@ function metrics(s){
  const bars=d.counts.map((n,i)=>'<rect x="'+i*10+'" width="7" y="'+(65-n/peak*63)+'" height="'+(2+n/peak*63)+'" rx="1" fill="#60e7ce"><title>'+n+' transactions</title></rect>').join('')
  return '<div class="stats">'+stats.map(([a,b])=>'<div>'+hint(a)+'<b>'+esc(b)+'</b></div>').join('')+'</div><article class="plot"><h2>Transactions per block</h2><svg aria-label="Transactions per block" viewBox="0 0 '+Math.max(10,d.counts.length*10)+' 68" preserveAspectRatio="none">'+bars+'</svg>'+hint('Last '+d.counts.length+' intervals · '+d.window_seconds.toFixed(1)+' s window · '+(d.interval?.toFixed(2)??'N/A')+' s average interval · Peak '+Math.max(0,...d.counts)+' tx/block')+'</article>'
 }
-const names={blocks:'Blocks',transactions:'Transactions',addresses:'Accounts',tokens:'Native asset',validators:'Validators'}
+const names={registry:"Token registry",blocks:'Blocks',transactions:'Transactions',addresses:'Accounts',tokens:'Native asset',validators:'Validators'}
 function detail(v){
  const k=v.kind,x=v.data
  if(Array.isArray(x))return panel(names[k],rows(k,x))
@@ -50,6 +51,7 @@ function detail(v){
  if(v.block_hash)fields+='<dt>Block hash</dt><dd>'+esc(v.block_hash)+'</dd>'
  if(k==='blocks')fields+='<dt>Post-state root</dt><dd>'+esc(v.post_state_root||'N/A')+'</dd>'
  let html=panel(({contracts:'Deployed contract',blocks:'Finalized block',transactions:'Transaction',addresses:'Account',validators:'Validator'})[k]||names[k],'<dl>'+fields+'</dl><button id="print">Print / Save PDF</button>')
+ if(k==='registry')html+=panel('Contract check',link('contracts/'+x.Contract,'Compare deployed runtime')+hint('Supply values use token base units. Gas is paid only in native MSL.'))
  if(k==='contracts')html+=panel('Verify runtime','<label>Expected runtime bytecode <textarea id="expected" rows="4" placeholder="0x…"></textarea></label> <button id="compare">Compare</button> <output id="match"></output>')
  if(v.transactions)html+=panel('Included transactions',rows('transactions',v.transactions))
  if(v.accounts)html+=panel('Indexed accounts',rows('addresses',v.accounts))

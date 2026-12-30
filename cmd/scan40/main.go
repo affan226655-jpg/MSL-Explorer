@@ -235,6 +235,18 @@ func query(v *view, r *http.Request) (M, int) {
 			}
 		}
 		return nil, 404
+	case "registry":
+		if id == "" {
+			m["data"] = page(m, v.Registry, offset, limit)
+			break
+		}
+		for _, asset := range v.Registry {
+			if strings.EqualFold(asset.Contract, id) {
+				m["data"] = asset
+				return m, 200
+			}
+		}
+		return nil, 404
 	case "tokens":
 		if !strings.EqualFold(id, "msl") {
 			return nil, 404
